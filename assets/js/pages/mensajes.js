@@ -32,36 +32,41 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function cargarPedidosUsuario() {
-      if (!window.jzPedidos) {
-        pedidosUsuario = [];
-        return;
-      }
+  if (!window.jzPedidos) {
+    pedidosUsuario = [];
+    return;
+  }
 
-      const [respCompras, respVentas] = await Promise.all([
-        window.jzPedidos.listar('comprador'),
-        window.jzPedidos.listar('vendedor')
-      ]);
+  try {
+    const [respCompras, respVentas] = await Promise.all([
+      window.jzPedidos.listar('comprador'),
+      window.jzPedidos.listar('vendedor')
+    ]);
 
-      const compras = respCompras.ok && Array.isArray(respCompras.datos?.pedidos)
-        ? respCompras.datos.pedidos.map(p => ({
-            ...p,
-            compradorCorreo: String(p.compradorCorreo || correoActual).toLowerCase()
-          }))
-        : [];
+    const compras = respCompras.ok && Array.isArray(respCompras.datos?.pedidos)
+      ? respCompras.datos.pedidos.map(p => ({
+          ...p,
+          compradorCorreo: String(p.compradorCorreo || correoActual).toLowerCase()
+        }))
+      : [];
 
-      const ventas = respVentas.ok && Array.isArray(respVentas.datos?.pedidos)
-        ? respVentas.datos.pedidos.map(p => ({
-            ...p,
-            compradorCorreo: String(p.compradorCorreo || '').toLowerCase()
-          }))
-        : [];
+    const ventas = respVentas.ok && Array.isArray(respVentas.datos?.pedidos)
+      ? respVentas.datos.pedidos.map(p => ({
+          ...p,
+          compradorCorreo: String(p.compradorCorreo || '').toLowerCase()
+        }))
+      : [];
 
-      const mapa = new Map();
-      [...compras, ...ventas].forEach(p => {
-        mapa.set(Number(p.idPedido), p);
-      });
-      pedidosUsuario = Array.from(mapa.values());
-    }
+    const mapa = new Map();
+    [...compras, ...ventas].forEach(p => {
+      mapa.set(Number(p.idPedido), p);
+    });
+    pedidosUsuario = Array.from(mapa.values());
+  } catch (error) {
+    console.error('No se pudieron cargar los pedidos del usuario:', error);
+    pedidosUsuario = [];
+  }
+}
 
     function estadoDelPedido(conversacion) {
       const correoComp = String(conversacion.compradorCorreo || '').toLowerCase();
