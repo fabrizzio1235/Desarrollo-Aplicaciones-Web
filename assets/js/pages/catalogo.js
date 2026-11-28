@@ -59,13 +59,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (radioCategoria) radioCategoria.checked = true;
   }
 
-  async function cargarIdsFavoritos() {
-    if (!window.jzFavoritos) return;
+async function cargarIdsFavoritos() {
+  if (!window.jzFavoritos) return;
+  try {
     const res = await window.jzFavoritos.listar();
-    if (res.ok && Array.isArray(res.datos?.ids)) {
+    if (res && res.ok && Array.isArray(res.datos?.ids)) {
       idsFavoritos = new Set(res.datos.ids.map(Number));
     }
+  } catch (error) {
+    console.error('No se pudieron cargar los favoritos:', error);
+    idsFavoritos = new Set();
   }
+}
 
   function actualizarEstadoBotonFav(boton, activo) {
     boton.textContent = activo ? '♥' : '♡';
@@ -105,39 +110,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     actualizarEstadoBotonFav(botonFav, idsFavoritos.has(idNum));
 
     botonFav.addEventListener('click', async evento => {
-      evento.preventDefault();
-      evento.stopPropagation();
+  evento.preventDefault();
+  evento.stopPropagation();
 
-      if (!window.jzFavoritos) return;
+  if (!window.jzFavoritos) return;
 
-      const btn = evento.currentTarget;
-      const idProducto = Number(btn.dataset.id);
-      btn.disabled = true;
+  const btn = evento.currentTarget;
+  const idProducto = Number(btn.dataset.id);
+  btn.disabled = true;
 
-      const res = await window.jzFavoritos.toggle(idProducto);
-      btn.disabled = false;
-
-      if (!res.ok) {
-        if (res.status === 401) {
-          window.alert('Inicia sesión para guardar publicaciones en favoritos.');
-          window.location.href = 'login.php';
-          return;
-        }
-        window.alert(res.mensaje || 'No se pudo actualizar tus favoritos.');
+  try {
+    const res = await window.jzFavoritos.toggle(idProducto);
+    if (!res || !res.ok) {
+      if (res?.status === 401) {
+        window.alert('Inicia sesión para guardar publicaciones en favoritos.');
+        window.location.href = 'login.php';
         return;
       }
+      window.alert(res?.mensaje || 'No se pudo actualizar tus favoritos.');
+      return;
+    }
 
-      const quedoAgregado = Boolean(res.datos?.esFavorito);
-      if (Array.isArray(res.datos?.ids)) {
-        idsFavoritos = new Set(res.datos.ids.map(Number));
-      } else if (quedoAgregado) {
-        idsFavoritos.add(idProducto);
-      } else {
-        idsFavoritos.delete(idProducto);
-      }
+    const quedoAgregado = Boolean(res.datos?.esFavorito);
+    if (Array.isArray(res.datos?.ids)) {
+      idsFavoritos = new Set(res.datos.ids.map(Number));
+    } else if (quedoAgregado) {
+      idsFavoritos.add(idProducto);
+    } else {
+      idsFavoritos.delete(idProducto);
+    }
 
-      actualizarEstadoBotonFav(btn, quedoAgregado);
-    });
+    actualizarEstadoBotonFav(btn, quedoAgregado);
+  } catch (error) {
+    console.error('Error al actualizar favorito:', error);
+    window.alert('No se pudo actualizar tus favoritos.');
+  } finally {
+    btn.disabled = false;
+  }
+});
 
     figura.append(imagen, etiquetaModalidad, botonFav);
 
