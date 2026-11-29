@@ -677,3 +677,71 @@ dialog form {
   background: var(--azul-claro);
   color: var(--azul-oscuro);
 }
+
+.status-cancelado {
+    background: #fbe9e8;
+    color: #a13f3c;
+}
+
+.drop-zone {
+    padding: 20px;
+    border: 2px dashed #9fb2c3;
+    border-radius: 7px;
+    background: #f8fafb;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.drop-zone:hover,
+.drop-zone:focus-visible {
+    border-color: var(--azul);
+    background: var(--azul-claro);
+}
+
+.drop-zone.is-dragover {
+    border-color: var(--azul-oscuro);
+    background: #ddebf6;
+}
+
+.drop-zone input[type="file"] {
+    display: none !important;
+}
+
+.drop-zone-title {
+    margin: 0 0 4px;
+    color: var(--azul-oscuro);
+    font-size: .92rem;
+    font-weight: bold;
+}
+
+.drop-zone-hint {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: .8rem;
+}
+
+.drop-zone-sm {
+    padding: 13px;
+}
+
+.toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.gallery-actions,
+.toolbar-actions,
+.page-header-actions,
+.profile-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.gallery-actions {
+    margin-top: 10px;
+}

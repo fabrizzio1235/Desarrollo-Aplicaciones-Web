@@ -105,19 +105,20 @@ final class MensajeController
                 ? (int) $in['conversacion_id']
                 : 0;
 
-        $texto = isset($in['texto']) && is_string($in['texto'])
-            ? trim($in['texto'])
-            : '';
-
         if ($conversacionId <= 0) {
             Http::fail(400, 'Identificador de conversación inválido.');
         }
 
-        if ($texto === '' || mb_strlen($texto) > 500) {
-            Http::fail(
-                400,
-                'El mensaje debe contener entre 1 y 500 caracteres.'
-            );
+        $textoCrudo = trim(Validator::cadena($in['texto'] ?? ''));
+
+        if ($textoCrudo === '' || mb_strlen($textoCrudo) > 500) {
+            Http::fail(400, 'El mensaje debe contener entre 1 y 500 caracteres.');
+        }
+
+        $texto = Validator::texto($textoCrudo, 500);
+
+        if ($texto === '') {
+            Http::fail(400, 'El mensaje debe contener entre 1 y 500 caracteres.');
         }
 
         try {

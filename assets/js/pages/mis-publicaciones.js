@@ -6,6 +6,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!lista || !tablaPedidos) return;
 
+  const btnImprimirVentas = document.getElementById('btn-imprimir-ventas');
+
+  if (btnImprimirVentas) {
+      btnImprimirVentas.addEventListener('click', () => window.print());
+  }
+
   const moneda = valor => `$${Number(valor || 0).toFixed(2)} MXN`;
 
   const parsearFecha = valor => {
@@ -186,21 +192,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       estado.appendChild(crear('span', `status-badge status-${pedido.estado || 'pendiente'}`, textoEstado));
 
       const acciones = crear('td', 'table-actions');
+
+      const xmlLink = crear('a', 'btn btn-outline btn-sm no-print', 'XML');
+      xmlLink.href = `../api/archivos/comprobante-xml.php?id=${encodeURIComponent(pedido.idPedido)}`;
+      xmlLink.title = 'Descargar comprobante XML';
+
       if (pedido.estado === 'pendiente') {
-        const completar = crear('button', 'btn btn-success btn-sm', 'Marcar entregado');
-        completar.type = 'button';
-        completar.addEventListener('click', () => cambiarEstado(pedido.idPedido, 'completado'));
+          const completar = crear('button', 'btn btn-success btn-sm', 'Marcar entregado');
+          completar.type = 'button';
+          completar.addEventListener('click', () => cambiarEstado(pedido.idPedido, 'completado'));
 
-        const cancelar = crear('button', 'btn btn-danger btn-sm', 'Cancelar');
-        cancelar.type = 'button';
-        cancelar.addEventListener('click', () => cambiarEstado(pedido.idPedido, 'cancelado'));
+          const cancelar = crear('button', 'btn btn-danger btn-sm', 'Cancelar');
+          cancelar.type = 'button';
+          cancelar.addEventListener('click', () => cambiarEstado(pedido.idPedido, 'cancelado'));
 
-        const chat = crear('a', 'btn btn-secondary btn-sm', 'Chat');
-        chat.href = `mensajes.php?pedido=${encodeURIComponent(pedido.idPedido)}`;
+          const chat = crear('a', 'btn btn-secondary btn-sm', 'Chat');
+          chat.href = `mensajes.php?pedido=${encodeURIComponent(pedido.idPedido)}`;
 
-        acciones.append(completar, cancelar, chat);
+          acciones.append(completar, cancelar, chat, xmlLink);
       } else {
-        acciones.textContent = 'Transacción cerrada';
+          const cerrado = crear('span', 'muted-text', 'Cerrado');
+          acciones.append(cerrado, xmlLink);
       }
 
       fila.append(articulo, comprador, entrega, total, estado, acciones);
