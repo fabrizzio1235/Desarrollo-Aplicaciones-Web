@@ -39,7 +39,19 @@
         <h1>Panel de Vendedor</h1>
         <p>Administra tu catálogo activo y actualiza el estado de tus entregas en campus.</p>
       </div>
-      <a href="publicar-producto.php" class="btn btn-primary">+ Nueva publicación</a>
+      <div class="page-header-actions no-print">
+          <a href="../api/archivos/exportar-catalogo-xml.php?mias=1" class="btn btn-outline btn-sm">
+              Exportar XML
+          </a>
+
+          <button type="button" id="btn-imprimir-ventas" class="btn btn-outline btn-sm">
+              Imprimir panel
+          </button>
+
+          <a href="publicar-producto.php" class="btn btn-primary">
+              + Nueva publicación
+          </a>
+      </div>
     </header>
 
     <!-- Sección 1: Pedidos recibidos (Máquina de estados) -->
