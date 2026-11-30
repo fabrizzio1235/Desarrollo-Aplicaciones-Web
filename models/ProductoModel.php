@@ -254,9 +254,23 @@ final class ProductoModel
         $producto['imagenes'] = $imgs !== []
             ? array_map(fn(array $img): string => $this->normalizarRutaImagen((string) $img['ruta']), $imgs)
             : ['../assets/images/image-placeholder.jpg'];
+        $producto['imagenesDetalle'] = array_map(
+            fn(array $img): array => [
+                'id'     => (int) $img['id'],
+                'ruta'   => $this->normalizarRutaImagen((string) $img['ruta']),
+                'mime'   => (string) $img['mime'],
+                'tamano' => (int) $img['tamano'],
+                'orden'  => (int) $img['orden'],
+            ],
+            $imgs
+        );
 
         $stPujas = $this->db->prepare(
-            'SELECT pj.id, pj.monto, pj.creado_en, u.nombre AS usuario_nombre, u.correo AS usuario_correo
+            'SELECT pj.id, pj.monto, pj.creado_en,
+                    u.nombre AS nombre,
+                    u.nombre AS usuario_nombre,
+                    u.correo AS correo,
+                    u.correo AS usuario_correo
                FROM pujas pj
                JOIN usuarios u ON u.id = pj.usuario_id
               WHERE pj.producto_id = :id
@@ -265,6 +279,12 @@ final class ProductoModel
         $stPujas->execute([':id' => $id]);
         $producto['pujas'] = $stPujas->fetchAll();
         $producto['totalPujas'] = count($producto['pujas']);
+
+        if ($producto['modalidad'] === 'subasta' && $producto['estado'] !== 'activa' && $producto['totalPujas'] > 0) {
+            $ganadora = $producto['pujas'][$producto['totalPujas'] - 1];
+            $producto['ganadorNombre'] = (string) $ganadora['nombre'];
+            $producto['ganadorCorreo'] = (string) $ganadora['correo'];
+        }
 
         $stVentas = $this->db->prepare(
             "SELECT COUNT(*) FROM pedidos WHERE vendedor_id = :vid AND estado = 'completado'"
@@ -397,6 +417,56 @@ final class ProductoModel
         );
         $st->execute([':pid' => $productoId]);
         return (int) $st->fetchColumn() > 0;
+    }
+
+    /**
+     * Devuelve las rutas relativas actuales de las imágenes de un producto.
+     * @return array<int, string>
+     */
+    public function obtenerRutasImagenes(int $productoId): array
+    {
+        $st = $this->db->prepare('SELECT ruta FROM producto_imagenes WHERE producto_id = :pid');
+        $st->execute([':pid' => $productoId]);
+        return array_map('strval', $st->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
+     * Reemplaza las imágenes de un producto en BD dentro de una transacción.
+     * Devuelve las rutas anteriores para eliminarlas del disco si estaban en uploads/.
+     * @param array<int, array{ruta: string, mime: string, tamano: int}> $imagenes
+     * @return array<int, string>
+     */
+    public function reemplazarImagenes(int $productoId, array $imagenes): array
+    {
+        $this->db->beginTransaction();
+        try {
+            $rutasAnteriores = $this->obtenerRutasImagenes($productoId);
+
+            $stDel = $this->db->prepare('DELETE FROM producto_imagenes WHERE producto_id = :pid');
+            $stDel->execute([':pid' => $productoId]);
+
+            $stIns = $this->db->prepare(
+                'INSERT INTO producto_imagenes (producto_id, ruta, mime, tamano, orden)
+                 VALUES (:pid, :ruta, :mime, :tamano, :orden)'
+            );
+            foreach (array_values($imagenes) as $orden => $img) {
+                $stIns->execute([
+                    ':pid'    => $productoId,
+                    ':ruta'   => $img['ruta'],
+                    ':mime'   => $img['mime'],
+                    ':tamano' => (int) $img['tamano'],
+                    ':orden'  => $orden,
+                ]);
+            }
+
+            $this->db->commit();
+            return $rutasAnteriores;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
     }
 
     public function eliminar(int $productoId): void
