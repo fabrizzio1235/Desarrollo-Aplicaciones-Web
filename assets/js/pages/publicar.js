@@ -176,37 +176,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     contenedorVistaPrevia.appendChild(contador);
   }
 
-  if (inputFotos) {
-    inputFotos.addEventListener('change', () => {
-      const nuevas = Array.from(inputFotos.files || []);
-      const repetidas = nuevas.filter(nueva =>
-        fotografiasSeleccionadas.some(actual =>
-          actual.name === nueva.name &&
-          actual.size === nueva.size &&
-          actual.lastModified === nueva.lastModified
-        )
-      );
-      const unicas = nuevas.filter(nueva => !repetidas.includes(nueva));
-      const disponibles = MAX_FOTOGRAFIAS - fotografiasSeleccionadas.length;
-
-      if (unicas.length > disponibles) {
-        mostrarMensajeError(
-          `Solo puedes seleccionar hasta ${MAX_FOTOGRAFIAS} fotografías. Ya tienes ${fotografiasSeleccionadas.length}.`
-        );
-      } else if (unicas.length) {
-        fotografiasSeleccionadas.push(...unicas);
-        mostrarMensajeError('');
-      }
-
-      if (repetidas.length) {
-        mostrarMensajeError('Una o más fotografías ya estaban seleccionadas; no se agregaron duplicados.');
-      }
-
-      inputFotos.value = '';
-      actualizarVistaPreviaFotografias();
-    });
-  }
-
   // Verificar sesión real en el servidor y obtener CSRF
   const sesionResp = await window.jzAuth.cargarSesion();
   if (!sesionResp.ok || !sesionResp.datos.autenticado) {
