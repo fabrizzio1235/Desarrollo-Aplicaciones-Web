@@ -71,6 +71,16 @@ class ProductoService {
     return this.api.delete('productos/eliminar.php', { id });
   }
 
+  async subirImagenes(productoId, archivos) {
+    await this._asegurarCsrf();
+    const formData = new FormData();
+    formData.append('producto_id', String(productoId));
+    archivos.forEach(archivo => {
+      formData.append('fotos[]', archivo);
+    });
+    return this.api.postFormData('productos/subir-imagenes.php', formData);
+  }
+
   async registrarPuja(productoId, monto) {
     await this._asegurarCsrf();
     return this.api.post('productos/pujar.php', { producto_id: productoId, monto });

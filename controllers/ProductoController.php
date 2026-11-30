@@ -138,6 +138,8 @@ final class ProductoController
             Http::fail(409, 'La subasta tiene pujas activas y no puede eliminarse antes del cierre.');
         }
 
+        $rutasABorrar = $this->productos->obtenerRutasImagenes($id);
+
         try {
             $this->productos->eliminar($id);
         } catch (PDOException $e) {
@@ -145,6 +147,10 @@ final class ProductoController
                 Http::fail(409, 'Esta publicación tiene registros asociados y no puede eliminarse.');
             }
             throw $e;
+        }
+
+        foreach ($rutasABorrar as $ruta) {
+            Upload::eliminarSiEsLocal($ruta);
         }
 
         Http::ok([], 'Publicación eliminada.');
@@ -166,6 +172,72 @@ final class ProductoController
         } catch (DomainException $e) {
             Http::fail(400, $e->getMessage());
         }
+    }
+
+    /**
+     * Recibe de 1 a 4 fotografías vía multipart/form-data y reemplaza la galería del producto.
+     * @param array<string, mixed> $post
+     * @param array<string, mixed> $files
+     */
+    public function subirImagenes(int $vendedorId, array $post, array $files): void
+    {
+        $productoId = isset($post['producto_id']) && is_numeric($post['producto_id'])
+            ? (int) $post['producto_id']
+            : 0;
+
+        if ($productoId <= 0) {
+            Http::fail(400, 'Identificador de publicación inválido.');
+        }
+
+        $actual = $this->productos->obtenerPorId($productoId);
+        if ($actual === null) {
+            Http::fail(404, 'La publicación no existe.');
+        }
+        if ((int) $actual['vendedorId'] !== $vendedorId) {
+            Http::fail(403, 'Solo el vendedor puede subir fotografías a esta publicación.');
+        }
+
+        $archivos = Upload::normalizarMultiples($files['fotos'] ?? []);
+        if ($archivos === []) {
+            Http::fail(400, 'Selecciona al menos una fotografía válida.');
+        }
+        if (count($archivos) > 4) {
+            Http::fail(400, 'Puedes subir un máximo de 4 fotografías por publicación.');
+        }
+
+        $guardadas = [];
+        try {
+            foreach ($archivos as $archivo) {
+                $guardadas[] = Upload::guardarImagen($archivo, 'productos', 2 * 1024 * 1024);
+            }
+        } catch (DomainException | RuntimeException $e) {
+            foreach ($guardadas as $g) {
+                Upload::eliminarSiEsLocal($g['ruta']);
+            }
+            Http::fail($e instanceof DomainException ? 400 : 500, $e->getMessage());
+        }
+
+        try {
+            $anteriores = $this->productos->reemplazarImagenes($productoId, $guardadas);
+        } catch (Throwable $e) {
+            foreach ($guardadas as $g) {
+                Upload::eliminarSiEsLocal($g['ruta']);
+            }
+            throw $e;
+        }
+
+        foreach ($anteriores as $rutaVieja) {
+            Upload::eliminarSiEsLocal($rutaVieja);
+        }
+
+        $producto = $this->productos->obtenerPorId($productoId);
+        Http::ok(
+            [
+                'imagenes'        => $producto['imagenes'] ?? [],
+                'imagenesDetalle' => $producto['imagenesDetalle'] ?? [],
+            ],
+            'Fotografías guardadas correctamente.'
+        );
     }
 
     /**

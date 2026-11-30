@@ -52,6 +52,10 @@
           <img id="img-principal" src="../assets/images/image-placeholder.jpg" alt="Fotografía del producto">
         </figure>
         <div class="thumbnail-list" id="lista-miniaturas" role="group" aria-label="Fotografías del producto"></div>
+        <div class="gallery-actions no-print">
+          <a id="btn-descargar-foto" class="btn btn-outline btn-sm" href="#" hidden>Descargar fotografía</a>
+          <button type="button" id="btn-imprimir-detalle" class="btn btn-outline btn-sm">Imprimir ficha</button>
+        </div>
       </section>
 
       <!-- Información, compra / subasta y puntos de entrega -->

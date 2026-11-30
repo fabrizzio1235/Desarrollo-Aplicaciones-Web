@@ -107,19 +107,38 @@ document.addEventListener('DOMContentLoaded', async () => {
   texto('#detalle-modalidad', producto.modalidad === 'subasta' ? 'Subasta' : 'Precio fijo');
   texto('#detalle-descripcion', producto.descripcion || 'El vendedor no agregó una descripción.');
 
-  // Galería de fotografías
-  const imagenesCrudas = Array.isArray(producto.imagenes) && producto.imagenes.length
-    ? producto.imagenes
-    : [producto.imagen || placeholder];
-  const imagenes = imagenesCrudas.slice(0, 4).map(resolverRutaImagen);
+  // Galería de fotografías + descarga controlada + impresión
+  const detalleImgs = Array.isArray(producto.imagenesDetalle) && producto.imagenesDetalle.length
+    ? producto.imagenesDetalle.slice(0, 4).map(item => ({
+        id: Number(item.id || 0),
+        ruta: resolverRutaImagen(item.ruta)
+      }))
+    : (Array.isArray(producto.imagenes) && producto.imagenes.length
+        ? producto.imagenes
+        : [producto.imagen || placeholder]
+      ).slice(0, 4).map(ruta => ({ id: 0, ruta: resolverRutaImagen(ruta) }));
 
   const imagenPrincipal = $('#img-principal');
   const listaMiniaturas = $('#lista-miniaturas');
+  const btnDescargarFoto = $('#btn-descargar-foto');
+  const btnImprimirDetalle = $('#btn-imprimir-detalle');
 
-  function seleccionarImagen(src, botonActivo) {
+  if (btnImprimirDetalle) {
+    btnImprimirDetalle.addEventListener('click', () => window.print());
+  }
+
+  function seleccionarImagen(item, botonActivo) {
     if (imagenPrincipal) {
-      imagenPrincipal.src = src || placeholder;
+      imagenPrincipal.src = item.ruta || placeholder;
       imagenPrincipal.alt = `Fotografía de ${producto.titulo}`;
+    }
+    if (btnDescargarFoto) {
+      if (item.id > 0) {
+        btnDescargarFoto.href = `../api/archivos/descargar-imagen.php?id=${encodeURIComponent(item.id)}`;
+        btnDescargarFoto.hidden = false;
+      } else {
+        btnDescargarFoto.hidden = true;
+      }
     }
     if (listaMiniaturas) {
       listaMiniaturas.querySelectorAll('.thumb').forEach(b => {
@@ -137,14 +156,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (listaMiniaturas) {
     listaMiniaturas.replaceChildren();
-    imagenes.forEach((src, indice) => {
+    detalleImgs.forEach((item, indice) => {
       const boton = document.createElement('button');
       boton.type = 'button';
       boton.className = `thumb${indice === 0 ? ' active' : ''}`;
       boton.setAttribute('aria-label', `Ver fotografía ${indice + 1}`);
 
       const img = document.createElement('img');
-      img.src = src || placeholder;
+      img.src = item.ruta || placeholder;
       img.alt = `Fotografía ${indice + 1} de ${producto.titulo}`;
       img.onerror = () => {
         img.onerror = null;
@@ -152,11 +171,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       };
 
       boton.appendChild(img);
-      boton.addEventListener('click', () => seleccionarImagen(src, boton));
+      boton.addEventListener('click', () => seleccionarImagen(item, boton));
       listaMiniaturas.appendChild(boton);
     });
   }
-  seleccionarImagen(imagenes[0], listaMiniaturas?.querySelector('.thumb'));
+  seleccionarImagen(detalleImgs[0], listaMiniaturas?.querySelector('.thumb'));
 
   // Reputación y reseñas del vendedor desde MySQL (api/perfil/obtener.php?id=...)
   texto('#detalle-vendedor-nombre', producto.vendedorNombre || 'Vendedor JaguarZon');

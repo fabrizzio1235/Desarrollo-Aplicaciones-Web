@@ -22,9 +22,89 @@ document.addEventListener('DOMContentLoaded', async () => {
   const MAX_FOTOGRAFIAS = 4;
   let fotografiasSeleccionadas = [];
 
-  // En Fase 2 la subida real de archivos al servidor aún no está activa (Fase 3).
+  const zonaDropFotos = document.getElementById('zona-drop-fotos');
+  const MAX_BYTES_FOTO = 2 * 1024 * 1024;
+  const TIPOS_VALIDOS = ['image/jpeg', 'image/png', 'image/webp'];
+
+  function agregarFotografias(listaArchivos) {
+    const nuevas = Array.from(listaArchivos || []);
+    if (!nuevas.length) return;
+
+    const erroresArchivo = [];
+    for (const archivo of nuevas) {
+      if (!TIPOS_VALIDOS.includes(archivo.type)) {
+        erroresArchivo.push(`"${archivo.name}" no es JPG, PNG o WEBP.`);
+        continue;
+      }
+      if (archivo.size <= 0 || archivo.size > MAX_BYTES_FOTO) {
+        erroresArchivo.push(`"${archivo.name}" supera el máximo de 2 MB.`);
+        continue;
+      }
+      const repetida = fotografiasSeleccionadas.some(actual =>
+        actual.name === archivo.name &&
+        actual.size === archivo.size &&
+        actual.lastModified === archivo.lastModified
+      );
+      if (repetida) {
+        erroresArchivo.push(`"${archivo.name}" ya estaba seleccionada.`);
+        continue;
+      }
+      if (fotografiasSeleccionadas.length >= MAX_FOTOGRAFIAS) {
+        erroresArchivo.push(`Solo puedes subir hasta ${MAX_FOTOGRAFIAS} fotografías.`);
+        break;
+      }
+      fotografiasSeleccionadas.push(archivo);
+    }
+
+    mostrarMensajeError(erroresArchivo.join(' '));
+    actualizarVistaPreviaFotografias();
+  }
+
   if (inputFotos) {
-    inputFotos.removeAttribute('required');
+    inputFotos.addEventListener('click', evento => evento.stopPropagation());
+    inputFotos.addEventListener('change', () => {
+      agregarFotografias(inputFotos.files);
+      inputFotos.value = '';
+    });
+  }
+
+  if (zonaDropFotos && inputFotos) {
+    zonaDropFotos.addEventListener('click', evento => {
+      if (evento.target !== inputFotos) {
+        inputFotos.click();
+      }
+    });
+    zonaDropFotos.addEventListener('keydown', evento => {
+      if (evento.key === 'Enter' || evento.key === ' ') {
+        evento.preventDefault();
+        inputFotos.click();
+      }
+    });
+
+    ['dragenter', 'dragover'].forEach(tipo => {
+      zonaDropFotos.addEventListener(tipo, evento => {
+        evento.preventDefault();
+        evento.stopPropagation();
+        zonaDropFotos.classList.add('is-dragover');
+      });
+    });
+
+    ['dragleave', 'dragend'].forEach(tipo => {
+      zonaDropFotos.addEventListener(tipo, evento => {
+        evento.preventDefault();
+        evento.stopPropagation();
+        zonaDropFotos.classList.remove('is-dragover');
+      });
+    });
+
+    zonaDropFotos.addEventListener('drop', evento => {
+      evento.preventDefault();
+      evento.stopPropagation();
+      zonaDropFotos.classList.remove('is-dragover');
+      if (evento.dataTransfer?.files?.length) {
+        agregarFotografias(evento.dataTransfer.files);
+      }
+    });
   }
 
   function mostrarMensajeError(texto) {
@@ -92,7 +172,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const contador = document.createElement('p');
     contador.className = 'foto-preview-count';
-    contador.textContent = `${fotografiasSeleccionadas.length} de ${MAX_FOTOGRAFIAS} fotografías seleccionadas (la carga al servidor se activará en Fase 3)`;
+    contador.textContent = `${fotografiasSeleccionadas.length} de ${MAX_FOTOGRAFIAS} fotografías listas para subir al servidor`;
     contenedorVistaPrevia.appendChild(contador);
   }
 
@@ -254,7 +334,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (botonSubmit) botonSubmit.textContent = 'Guardar cambios';
 
     const ayudaFotos = formularioPublicar.querySelector('.form-help');
-    if (ayudaFotos) ayudaFotos.textContent = 'Las fotografías actuales se conservan.';
+    if (ayudaFotos) ayudaFotos.textContent = 'Si no seleccionas fotografías nuevas, se conservarán las actuales. Si subes nuevas, reemplazarán a las anteriores.';
 
     formularioPublicar.querySelectorAll('input[name="modalidad"]').forEach(radio => {
       radio.checked = radio.value === producto.modalidad;
@@ -333,6 +413,24 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (respuesta.ok) {
       const destinoId = modoEdicion ? productoEdicion.id : respuesta.datos?.id;
+
+      if (destinoId && fotografiasSeleccionadas.length > 0) {
+        if (botonSubmit) {
+          botonSubmit.disabled = true;
+          botonSubmit.textContent = 'Subiendo fotografías...';
+        }
+        const resFotos = await window.jzProductos.subirImagenes(destinoId, fotografiasSeleccionadas);
+        if (botonSubmit) {
+          botonSubmit.disabled = false;
+          botonSubmit.textContent = textoOriginal;
+        }
+        if (!resFotos.ok) {
+          window.alert(
+            `La publicación se guardó, pero no se pudieron subir las fotografías: ${resFotos.mensaje || 'Error desconocido'}`
+          );
+        }
+      }
+
       window.location.href = destinoId
         ? `detalle-producto.php?id=${encodeURIComponent(destinoId)}`
         : 'productos.php';

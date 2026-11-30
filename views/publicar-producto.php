@@ -76,9 +76,13 @@
           </div>
 
           <div class="form-group">
-            <label for="prod-fotos">Fotografías del artículo (máx. 4 imágenes)</label>
-            <input type="file" id="prod-fotos" name="fotos" accept="image/png, image/jpeg, image/webp" multiple>
-            <small class="form-help">Puedes agregar fotografías en varias selecciones. Máximo 4 imágenes.</small>
+            <label for="prod-fotos">Fotografías del artículo (máx. 4 imágenes, 2 MB c/u)</label>
+            <div id="zona-drop-fotos" class="drop-zone" tabindex="0" role="button" aria-label="Arrastra y suelta fotografías aquí o haz clic para seleccionarlas">
+              <p class="drop-zone-title">Arrastra y suelta tus fotografías aquí</p>
+              <p class="drop-zone-hint">o haz clic para examinar · Formatos JPG, PNG o WEBP (máx. 2 MB por imagen)</p>
+              <input type="file" id="prod-fotos" name="fotos[]" accept="image/png, image/jpeg, image/webp" multiple>
+            </div>
+            <small class="form-help">Puedes agregar fotografías arrastrándolas o en varias selecciones. Máximo 4 imágenes.</small>
             <div id="prod-fotos-preview" class="foto-preview-grid" aria-live="polite" hidden></div>
           </div>
         </fieldset>
