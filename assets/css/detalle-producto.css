@@ -342,3 +342,7 @@
   font-weight: bold;
   font-variant-numeric: tabular-nums;
 }
+
+#modal-confirmacion-pedido {
+  padding: 24px;
+}

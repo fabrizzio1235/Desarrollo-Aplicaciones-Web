@@ -87,7 +87,7 @@ final class PerfilController
         try {
             $resultado = Upload::guardarImagen(
                 $archivo,
-                'perfiles',
+                'avatares',
                 1024 * 1024
             );
 
@@ -99,6 +99,7 @@ final class PerfilController
             Upload::eliminarSiEsLocal($fotoAnterior);
 
             if (isset($_SESSION['usuario']) && is_array($_SESSION['usuario'])) {
+                $_SESSION['usuario']['foto'] = $rutaNueva;
                 $_SESSION['usuario']['foto_ruta'] = $rutaNueva;
                 $_SESSION['usuario']['fotoRuta'] = $rutaNueva;
             }
@@ -106,11 +107,20 @@ final class PerfilController
             Http::ok([
                 'foto_ruta' => $rutaNueva,
             ], 'Fotografía de perfil actualizada correctamente.');
+        } catch (DomainException $e) {
+            if (isset($rutaNueva) && !$fotoActualizada) {
+                Upload::eliminarSiEsLocal($rutaNueva);
+            }
+            Http::fail(400, $e->getMessage());
+        } catch (RuntimeException $e) {
+            if (isset($rutaNueva) && !$fotoActualizada) {
+                Upload::eliminarSiEsLocal($rutaNueva);
+            }
+            Http::fail(500, $e->getMessage());
         } catch (Throwable $e) {
             if (isset($rutaNueva) && !$fotoActualizada) {
                 Upload::eliminarSiEsLocal($rutaNueva);
             }
-
             throw $e;
         }
     }
