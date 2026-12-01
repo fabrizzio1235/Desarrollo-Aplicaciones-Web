@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatoHora(marcaTiempo) {
-      const fecha = new Date(String(marcaTiempo || '').replace(' ', 'T'));
+      const fecha = typeof marcaTiempo === 'number' && marcaTiempo > 0 ? new Date(marcaTiempo) : new Date(String(marcaTiempo || '').replace(' ', 'T'));
       if (Number.isNaN(fecha.getTime())) return '';
 
       const hora = fecha.toLocaleTimeString('es-MX', {
@@ -210,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         texto.textContent = mensaje.texto;
 
         const hora = document.createElement('time');
-        const fecha = new Date(String(mensaje.fecha || '').replace(' ', 'T'));
+        const fecha = typeof mensaje.fecha === 'number' && mensaje.fecha > 0 ? new Date(mensaje.fecha) : new Date(String(mensaje.fecha || '').replace(' ', 'T'));
         if (!Number.isNaN(fecha.getTime())) {
           hora.dateTime = fecha.toISOString();
         }

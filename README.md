@@ -8,314 +8,42 @@
 
 ---
 
-# JaguarZon UADY — Plataforma Universitaria de Comercio Estudiantil
+# JaguarZon UADY
 
-## Descripción del proyecto
-
-JaguarZon UADY es una plataforma web de comercio estudiantil diseñada para facilitar la compra y venta de productos entre integrantes de la comunidad universitaria de la Universidad Autónoma de Yucatán (UADY).
-
-El sistema permite a los usuarios registrarse con un correo institucional, publicar productos, consultar el catálogo, realizar compras, participar en subastas, gestionar pedidos, comunicarse mediante conversaciones y calificar a otros usuarios.
-
-La aplicación cuenta con un backend desarrollado en PHP y una base de datos MySQL. Su interfaz utiliza HTML, CSS y JavaScript, mientras que la comunicación entre el cliente y el servidor se realiza mediante peticiones HTTP y respuestas JSON.
-
-## Tecnologías utilizadas
-
-- **Frontend:** HTML5, CSS3 y JavaScript.
-- **Backend:** PHP 8.2.
-- **Base de datos:** MySQL / MariaDB.
-- **Servidor web:** Apache.
-- **Comunicación:** API mediante HTTP, AJAX y JSON.
-- **Seguridad:** sesiones PHP, contraseñas protegidas mediante `password_hash`, validación CSRF y validación de archivos.
-- **Archivos:** almacenamiento de fotografías de productos y perfiles.
-- **Exportación:** generación de documentos XML.
+Plataforma web de comercio estudiantil para la comunidad de la UADY, desarrollada con **HTML, CSS, JavaScript, PHP 8.2 y MySQL/MariaDB**. Permite publicar artículos (precio fijo o subasta), filtrar el catálogo, gestionar pedidos, favoritos, reseñas, mensajería interna, carga/descarga de imágenes y exportación en XML.
 
 ## Requisitos
 
-- PHP 8.2 o superior (versión utilizada durante el desarrollo).
-- MySQL 5.7 o superior, o MariaDB 10.4 o superior.
-- Apache con soporte para PHP.
-- Extensiones PHP necesarias:
-  - PDO.
-  - PDO MySQL.
-  - mbstring.
-  - fileinfo.
-  - DOM y XML.
-- Navegador web actualizado.
-- Git (opcional, para clonar el repositorio).
+- XAMPP con Apache, PHP 8.2+ (extensiones `pdo_mysql`, `fileinfo`, `dom`, `mbstring`) y MySQL/MariaDB.
 
-## Instalación en Windows con XAMPP
+## Instalación y ejecución (XAMPP)
 
-### 1. Instalar XAMPP
+1. Descomprimir o copiar la carpeta del proyecto dentro de `htdocs` (por ejemplo, `C:\xampp\htdocs\JaguarZon` en Windows o `/opt/lampp/htdocs/JaguarZon` en Ubuntu).
+2. Iniciar **Apache** y **MySQL** en XAMPP.
+3. Importar `sql/schema.sql` desde phpMyAdmin (`http://localhost/phpmyadmin`) o por consola. Este script crea la base de datos `jaguarzon`, sus tablas, vista, procedimiento almacenado, triggers y datos de prueba.
+4. *(Opcional)* Si tu MySQL no usa los valores por defecto (`127.0.0.1:3306`, usuario `root`, sin contraseña), copia `config/local.example.php` como `config/local.php` y ajusta tus credenciales.
+5. *(Solo Linux)* Asegurar permisos de escritura para el servidor web en las carpetas `uploads/` y `logs/`.
+6. Abrir en el navegador `http://localhost/JaguarZon/`.
 
-Descargar e instalar XAMPP con Apache, PHP y MySQL.
+## Cuentas de prueba
 
-Iniciar los servicios **Apache** y **MySQL** desde el panel de control de XAMPP.
+Contraseña de todas: `demo1234`
 
-### 2. Colocar el proyecto
-
-Copiar o clonar el repositorio dentro del directorio:
-
-```text
-C:\xampp\htdocs\Desarrollo-Aplicaciones-Web
-```
-
-### 3. Configurar la conexión a la base de datos
-
-Dentro de la carpeta `config/`, copiar el archivo de ejemplo:
-
-```text
-config/local.example.php
-```
-
-y crear una copia llamada:
-
-```text
-config/local.php
-```
-
-Editar `local.php` para establecer los datos de conexión:
-
-```php
-<?php
-declare(strict_types=1);
-
-return [
-    'host' => '127.0.0.1',
-    'port' => 3306,
-    'name' => 'jaguarzon',
-    'user' => 'root',
-    'pass' => '',
-];
-```
-
-Los valores deben ajustarse a la configuración local de MySQL.
-
-**Importante:** `config/local.php` contiene credenciales locales y no debe subirse al repositorio.
-
-### 4. Importar la base de datos
-
-Abrir phpMyAdmin desde:
-
-```text
-http://localhost/phpmyadmin
-```
-
-Seleccionar la opción **Importar** y cargar el archivo:
-
-```text
-sql/schema.sql
-```
-
-Ejecutar la importación para crear la base de datos `jaguarzon`, sus tablas, relaciones, vistas, procedimientos almacenados, triggers y datos de demostración.
-
-**Advertencia:** el script `schema.sql` elimina y recrea las estructuras y datos que administra. No debe ejecutarse sobre una base de datos con información que se desee conservar.
-
-### 5. Abrir la aplicación
-
-Ingresar desde el navegador a:
-
-```text
-http://localhost/Desarrollo-Aplicaciones-Web/
-```
-
-## Instalación en Ubuntu
-
-### 1. Instalar los servicios y extensiones
-
-Actualizar los paquetes e instalar Apache, MySQL y PHP con sus extensiones:
-
-```bash
-sudo apt update
-sudo apt install apache2 mysql-server php libapache2-mod-php php-mysql php-mbstring php-xml php-common
-```
-
-Iniciar los servicios:
-
-```bash
-sudo systemctl enable --now apache2
-sudo systemctl enable --now mysql
-```
-
-### 2. Colocar el proyecto
-
-Clonar el repositorio dentro del directorio web de Apache:
-
-```bash
-cd /var/www/html
-sudo git clone URL_DEL_REPOSITORIO Desarrollo-Aplicaciones-Web
-```
-
-Si el proyecto ya está descargado, copiarlo a:
-
-```text
-/var/www/html/Desarrollo-Aplicaciones-Web
-```
-
-### 3. Configurar la conexión a MySQL
-
-Crear el archivo local a partir del ejemplo:
-
-```bash
-cd /var/www/html/Desarrollo-Aplicaciones-Web
-sudo cp config/local.example.php config/local.php
-```
-
-Editar la configuración:
-
-```bash
-sudo nano config/local.php
-```
-
-Establecer el host, puerto, nombre de base de datos, usuario y contraseña correspondientes a la instalación local de MySQL.
-
-### 4. Importar la base de datos
-
-Ejecutar el script de instalación:
-
-```bash
-mysql -u USUARIO -p < sql/schema.sql
-```
-
-El usuario de MySQL debe contar con los permisos necesarios para crear la base de datos y sus objetos.
-
-**Advertencia:** este script elimina y recrea las estructuras y datos que administra. No debe ejecutarse sobre una base de datos con información que se desee conservar.
-
-### 5. Configurar permisos de escritura
-
-El servidor web necesita permisos para almacenar fotografías y registros:
-
-```bash
-sudo chown -R www-data:www-data uploads logs
-sudo chmod -R 775 uploads logs
-```
-
-### 6. Abrir la aplicación
-
-Ingresar desde el navegador a:
-
-```text
-http://localhost/Desarrollo-Aplicaciones-Web/
-```
-
-## Cuentas de demostración
-
-La base de datos incluye tres cuentas de demostración.
-
-**Contraseña de todas las cuentas:** `demo1234`
-
-| Correo electrónico | Publicación de demostración |
+| Correo | Publicación inicial |
 |---|---|
-| a21000001@alumnos.uady.mx | Cálculo de una Variable - James Stewart (8.ª Ed.) |
-| a21000002@alumnos.uady.mx | Kit Arduino Uno R3 + Protoboard y Sensores |
-| a21000003@alumnos.uady.mx | Bata de Laboratorio 100% Algodón Talla M |
+| a21000001@alumnos.uady.mx | Cálculo de una Variable - James Stewart (precio fijo) |
+| a21000002@alumnos.uady.mx | Kit Arduino Uno R3 + Protoboard y Sensores (subasta) |
+| a21000003@alumnos.uady.mx | Bata de Laboratorio 100% Algodón Talla M (precio fijo) |
 
-También es posible registrar nuevas cuentas utilizando un correo institucional válido de los dominios `@alumnos.uady.mx` o `@correo.uady.mx`.
-
-## Funcionalidades principales
-
-- Registro e inicio de sesión con cuentas institucionales.
-- Gestión de sesiones y cierre de sesión.
-- Catálogo de productos con búsqueda, filtros y ordenamiento.
-- Publicación, edición y eliminación de productos.
-- Compras mediante solicitudes de pedido.
-- Subastas y registro de pujas.
-- Gestión de pedidos como comprador y vendedor.
-- Conversaciones y mensajería entre usuarios.
-- Sistema de favoritos.
-- Perfiles de usuario y calificaciones.
-- Subida y descarga de fotografías.
-- Exportación del catálogo y comprobantes de pedidos en XML.
-- Diseño adaptable e impresión mediante hojas de estilo específicas.
-
-## Criterios de evaluación implementados
-
-El proyecto contempla los siguientes diez criterios de evaluación:
-
-| N.º | Criterio | Descripción |
-|---|---|---|
-| 1 | Sesiones | Registro, autenticación, control de acceso y cierre de sesión. |
-| 2 | Seguridad | Protección CSRF, validación de datos, contraseñas seguras y restricciones de acceso. |
-| 3 | Catálogo CRUD y llaves foráneas | Creación, consulta, actualización y eliminación de publicaciones con relaciones en MySQL. |
-| 4 | Objetos SQL | Uso de vistas, procedimientos almacenados y triggers. |
-| 5 | Cookies y localStorage | Recordatorio de correo y almacenamiento de preferencias del catálogo. |
-| 6 | Subida y descarga de archivos | Gestión de fotografías de productos y perfiles, con validaciones de seguridad. |
-| 7 | AJAX y JSON | Comunicación asíncrona entre frontend y backend mediante respuestas JSON. |
-| 8 | Organización y calidad del código | Separación de responsabilidades en modelos, controladores, configuración y API. |
-| 9 | Validación JavaScript y DOM | Validación de formularios y generación dinámica de elementos de interfaz. |
-| 10 | Media queries para impresión | Hojas de estilo que adaptan las vistas para impresión. |
-
-## Funcionalidades extra
-
-### Extra 1. Drag & Drop
-
-Se implementó la funcionalidad de arrastrar y soltar imágenes para:
-
-- Fotografías de publicaciones de productos.
-- Fotografía de perfil del usuario.
-
-Incluye validación de formatos, límites de tamaño y vista previa antes de guardar los archivos.
-
-### Extra 2. Exportación XML
-
-Se implementaron funcionalidades para:
-
-- Exportar el catálogo de productos en formato XML.
-- Exportar únicamente las publicaciones del usuario autenticado.
-- Descargar comprobantes XML de pedidos, verificando que el usuario sea participante de la operación.
+También se pueden registrar cuentas nuevas con correos `@alumnos.uady.mx` o `@correo.uady.mx`.
 
 ## Estructura del proyecto
 
-```text
-Desarrollo-Aplicaciones-Web/
-│
-├── api/
-│   ├── auth/
-│   ├── archivos/
-│   ├── favoritos/
-│   ├── mensajes/
-│   ├── pedidos/
-│   ├── perfil/
-│   └── productos/
-│
-├── assets/
-│   ├── css/
-│   └── js/
-│       ├── api/
-│       ├── core/
-│       └── pages/
-│
-├── config/
-│   ├── bootstrap.php
-│   ├── Csrf.php
-│   ├── database.php
-│   ├── guard_vista.php
-│   ├── Http.php
-│   ├── Sesion.php
-│   ├── Upload.php
-│   └── Validator.php
-│
-├── controllers/
-├── docs/
-├── logs/
-├── models/
-├── sql/
-│   └── schema.sql
-├── uploads/
-├── views/
-├── index.php
-└── README.md
-```
-
-## Documentación adicional
-
-La carpeta `docs/` contiene documentación complementaria:
-
-- `api.md`: documentación de los endpoints, métodos HTTP, autenticación y protección CSRF.
-- `checklist_cotejo.md`: matriz de pruebas funcionales y técnicas del proyecto.
-
-## Consideraciones
-
-- Las fotografías subidas se almacenan localmente dentro de `uploads/`.
-- Los archivos de configuración local y los registros generados no deben compartirse en el repositorio.
-- La aplicación requiere que Apache y MySQL estén activos para funcionar correctamente.
-- Para instalar nuevamente la base de datos se utiliza `sql/schema.sql`, considerando que su ejecución recrea los datos y estructuras administrados por el script.
+- `index.php` — Portada del sitio.
+- `views/` — Vistas de la aplicación (login, registro, catálogo, detalle, publicar, mis ventas, favoritos, mensajes y perfil).
+- `api/` — Endpoints PHP que responden en JSON y descargas de archivos/XML.
+- `controllers/` y `models/` — Lógica de negocio y consultas PDO a MySQL.
+- `config/` — Conexión a base de datos, sesiones, CSRF, validación y subida de archivos.
+- `assets/` — Hojas de estilo (incluido `print.css`), scripts JS e imágenes base.
+- `sql/schema.sql` — Esquema completo de la base de datos y datos iniciales.
+- `uploads/` y `logs/` — Carpeta de fotografías subidas y registro de errores PHP.
