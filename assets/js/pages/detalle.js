@@ -121,11 +121,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const imagenPrincipal = $('#img-principal');
   const listaMiniaturas = $('#lista-miniaturas');
   const btnDescargarFoto = $('#btn-descargar-foto');
-  const btnImprimirDetalle = $('#btn-imprimir-detalle');
-
-  if (btnImprimirDetalle) {
-    btnImprimirDetalle.addEventListener('click', () => window.print());
-  }
 
   function seleccionarImagen(item, botonActivo) {
     if (imagenPrincipal) {

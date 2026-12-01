@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/componentes.css">
   <link rel="stylesheet" href="../assets/css/mis-publicaciones.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
   <script src="../assets/js/core/ApiClient.js" defer></script>
   <script src="../assets/js/core/AuthService.js" defer></script>
@@ -43,10 +45,6 @@
           <a href="../api/archivos/exportar-catalogo-xml.php?mias=1" class="btn btn-outline btn-sm">
               Exportar XML
           </a>
-
-          <button type="button" id="btn-imprimir-ventas" class="btn btn-outline btn-sm">
-              Imprimir panel
-          </button>
 
           <a href="publicar-producto.php" class="btn btn-primary">
               + Nueva publicación

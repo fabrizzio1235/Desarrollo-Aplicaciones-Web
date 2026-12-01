@@ -114,6 +114,21 @@
   font-size: .8rem;
 }
 
+.catalog-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.catalog-export-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .catalog-content .product-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -150,6 +165,37 @@
   .filters-sidebar form > .btn {
     align-self: end;
     margin-bottom: 14px;
+  }
+
+  .catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .catalog-actions {
+    align-items: stretch;
+  }
+
+  .sort-control {
+    justify-content: space-between;
+  }
+
+  .sort-control select {
+    flex: 1;
+    max-width: 220px;
+  }
+
+  .catalog-export-actions {
+    justify-content: flex-start;
+  }
+
+  .catalog-export-actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+
+  .catalog-content .product-grid {
+    grid-template-columns: 1fr;
   }
 }
 

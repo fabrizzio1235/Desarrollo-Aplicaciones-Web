@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/componentes.css">
   <link rel="stylesheet" href="assets/css/inicio.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
 </head>
 <body class="landing-page">

@@ -1,0 +1,229 @@
+/* =========================================================================
+   JaguarZon UADY · Hoja de estilos de impresión (@media print)
+   ========================================================================= */
+
+@media print {
+  @page {
+    size: letter;
+    margin: 1.5cm;
+  }
+
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    font-size: 10.5pt !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  main::before {
+    content: "JaguarZon UADY — Plataforma Universitaria de Comercio Estudiantil (Versión impresa)";
+    display: block;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #173650;
+    border-bottom: 1.5pt solid #173650;
+    padding-bottom: 4pt;
+    margin-bottom: 12pt;
+  }
+
+  /* Ocultar navegación, buscadores, filtros, botones, modales y formularios */
+  .main-header,
+  .landing-header,
+  .auth-header,
+  .main-nav,
+  .landing-nav,
+  .auth-nav-actions,
+  .hero-cta-group,
+  .cta-banner,
+  .header-search,
+  .filters-sidebar,
+  .toolbar-controls,
+  .sort-control,
+  .breadcrumb,
+  .btn,
+  .btn-fav,
+  .btn-link,
+  .no-print,
+  .secondary-actions,
+  .purchase-controls,
+  .auction-controls,
+  .quick-replies,
+  .chat-input-form,
+  .chat-sidebar,
+  .order-filters,
+  .order-actions,
+  .listing-actions,
+  .table-actions,
+  .form-actions,
+  .dialog-actions,
+  .gallery-actions,
+  .toolbar-actions,
+  .page-header-actions,
+  .profile-heading-actions,
+  .drop-zone,
+  .thumbnail-list,
+  dialog,
+  .main-footer {
+    display: none !important;
+  }
+
+  #form-solicitud-compra .purchase-controls,
+  #form-solicitud-compra .auction-controls,
+  #form-solicitud-compra button,
+  .delivery-box .secondary-actions {
+    display: none !important;
+  }
+
+  /* Portada */
+  .hero-section,
+  .landing-section,
+  .landing-section.bg-alt {
+    background: #fff !important;
+    color: #111 !important;
+    padding: 10pt 0 !important;
+    border: 0 !important;
+  }
+
+  .hero-content h1,
+  .hero-subtitle {
+    color: #111 !important;
+  }
+
+  /* Contenedores */
+  main,
+  .catalog-layout,
+  .detail-container,
+  .profile-container,
+  .dashboard-container,
+  .favorites-container,
+  .chat-layout,
+  .chat-window,
+  .chat-messages,
+  .form-page-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  /* Cuadrícula */
+  .product-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10pt !important;
+  }
+
+  .product-detail-grid,
+  .profile-grid {
+    display: block !important;
+  }
+
+  .detail-badges .tag {
+    position: static !important;
+  }
+
+  .profile-avatar.has-photo {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  /* Tarjetas */
+  .product-card,
+  .profile-header-card,
+  .profile-card,
+  .dashboard-section,
+  .seller-card,
+  .delivery-box,
+  .reviews-section,
+  .listing-row,
+  .order-item,
+  .review-item,
+  .received-review,
+  .step-card,
+  .campus-card {
+    background: #fff !important;
+    border: .75pt solid #cbd5e1 !important;
+    border-radius: 4pt !important;
+    padding: 9pt !important;
+    margin-bottom: 9pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .product-media {
+    height: 120pt !important;
+    background: #fff !important;
+  }
+
+  .product-media img,
+  .main-image img,
+  .listing-row img {
+    max-height: 130pt !important;
+    width: auto !important;
+    margin: 0 auto !important;
+    object-fit: contain !important;
+  }
+
+  .main-image {
+    min-height: 0 !important;
+    background: #fff !important;
+    border: .5pt solid #cbd5e1 !important;
+  }
+
+  /* Tablas */
+  .table-responsive {
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  .data-table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    border: .5pt solid #94a3b8 !important;
+    padding: 4.5pt !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+
+  .data-table th:last-child,
+  .data-table td:last-child {
+    display: none !important;
+  }
+
+  .data-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  a {
+    color: #111 !important;
+    text-decoration: none !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: #173650 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+}

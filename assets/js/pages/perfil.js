@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const inputEditarDescripcion = $('editar-descripcion');
   const inputEditarFoto = $('editar-foto');
   const imgVistaPrevia = $('vista-previa-foto');
+  const zonaArrastreFoto = $('zona-arrastre-foto');
   const selectEditarCampus = $('editar-campus');
   const inputEditarFacultad = $('editar-facultad');
   const inputEditarPuntos = $('editar-puntos');
@@ -261,6 +262,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const acciones = document.createElement('div');
       acciones.className = 'order-actions';
+      const comprobante = document.createElement('a');
+      comprobante.className = 'btn btn-secondary btn-sm';
+      comprobante.href = `../api/archivos/comprobante-xml.php?id=${encodeURIComponent(idPedido)}`;
+      comprobante.textContent = 'Comprobante XML';
+      comprobante.setAttribute('download', '');
+      acciones.appendChild(comprobante);
 
       if (estadoNorm === 'completado') {
         if (Boolean(Number(pedido.yaCalificado || 0))) {
@@ -356,26 +363,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
+    const procesarArchivoFoto = archivo => {
+    liberarPreview();
+
+    if (!archivo) {
+      imgVistaPrevia.hidden = true;
+      return;
+    }
+
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) ||
+      archivo.size > 1024 * 1024
+    ) {
+      if (perfilFeedback) {
+        perfilFeedback.textContent =
+          'Selecciona una imagen JPG, PNG o WEBP de máximo 1 MB.';
+      }
+
+      inputEditarFoto.value = '';
+      imgVistaPrevia.hidden = true;
+      return;
+    }
+
+    if (perfilFeedback) perfilFeedback.textContent = '';
+
+    urlPreviewFoto = URL.createObjectURL(archivo);
+    imgVistaPrevia.src = urlPreviewFoto;
+    imgVistaPrevia.hidden = false;
+  };
+
   if (inputEditarFoto && imgVistaPrevia) {
     inputEditarFoto.addEventListener('change', () => {
-      liberarPreview();
-      const archivo = inputEditarFoto.files?.[0];
-      if (!archivo) {
-        imgVistaPrevia.hidden = true;
-        return;
-      }
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(archivo.type) || archivo.size > 1024 * 1024) {
-        if (perfilFeedback) {
-          perfilFeedback.textContent = 'Selecciona una imagen JPG, PNG o WEBP de máximo 1 MB.';
-        }
-        inputEditarFoto.value = '';
-        imgVistaPrevia.hidden = true;
-        return;
-      }
-      if (perfilFeedback) perfilFeedback.textContent = '';
-      urlPreviewFoto = URL.createObjectURL(archivo);
-      imgVistaPrevia.src = urlPreviewFoto;
-      imgVistaPrevia.hidden = false;
+      procesarArchivoFoto(inputEditarFoto.files?.[0]);
+    });
+  }
+
+  if (zonaArrastreFoto && inputEditarFoto) {
+    zonaArrastreFoto.addEventListener('dragover', evento => {
+      evento.preventDefault();
+      zonaArrastreFoto.classList.add('drag-over');
+    });
+
+    zonaArrastreFoto.addEventListener('dragleave', evento => {
+      evento.preventDefault();
+      zonaArrastreFoto.classList.remove('drag-over');
+    });
+
+    zonaArrastreFoto.addEventListener('drop', evento => {
+      evento.preventDefault();
+      zonaArrastreFoto.classList.remove('drag-over');
+
+      const archivo = evento.dataTransfer?.files?.[0];
+
+      if (!archivo) return;
+
+      const transferencia = new DataTransfer();
+      transferencia.items.add(archivo);
+      inputEditarFoto.files = transferencia.files;
+
+      procesarArchivoFoto(archivo);
     });
   }
 
@@ -399,9 +445,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       const res = await window.jzPerfil.actualizar(payload);
+
       if (!res.ok) {
-        if (perfilFeedback) perfilFeedback.textContent = res.mensaje || 'No se pudo actualizar el perfil.';
+        if (perfilFeedback) {
+          perfilFeedback.textContent =
+            res.mensaje || 'No se pudo actualizar el perfil.';
+        }
         return;
+      }
+
+      const archivoFoto = inputEditarFoto?.files?.[0];
+
+      if (archivoFoto) {
+        const resFoto = await window.jzPerfil.subirFoto(archivoFoto);
+
+        if (!resFoto.ok) {
+          if (perfilFeedback) {
+            perfilFeedback.textContent =
+              resFoto.mensaje ||
+              'Los datos se actualizaron, pero no se pudo guardar la fotografía.';
+          }
+          return;
+        }
       }
 
       liberarPreview();

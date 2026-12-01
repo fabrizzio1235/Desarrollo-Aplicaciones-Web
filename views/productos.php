@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/componentes.css">
   <link rel="stylesheet" href="../assets/css/productos.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
   <script src="../assets/js/core/ApiClient.js" defer></script>
   <script src="../assets/js/core/AuthService.js" defer></script>
@@ -93,14 +95,24 @@
           <h1 id="catalogo-titulo">Artículos disponibles en la UADY</h1>
           <p id="resultados-contador" aria-live="polite">Mostrando 0 publicaciones activas</p>
         </div>
-        <div class="sort-control">
-          <label for="ordenar-por">Ordenar por:</label>
-          <select id="ordenar-por" name="orden">
-            <option value="recientes">Más recientes</option>
-            <option value="precio-asc">Menor precio</option>
-            <option value="precio-desc">Mayor precio</option>
-            <option value="reputacion">Mejor reputación del vendedor</option>
-          </select>
+          <div class="catalog-actions">
+          <div class="sort-control">
+            <label for="ordenar-por">Ordenar por:</label>
+            <select id="ordenar-por" name="orden">
+              <option value="recientes">Más recientes</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+              <option value="reputacion">Mejor reputación del vendedor</option>
+            </select>
+          </div>
+          <div class="catalog-export-actions">
+            <a href="../api/archivos/exportar-catalogo-xml.php" class="btn btn-secondary" id="btn-exportar-catalogo-xml">
+              Exportar catálogo XML
+            </a>
+            <a href="../api/archivos/exportar-catalogo-xml.php?mias=1" class="btn btn-secondary" id="btn-exportar-mis-publicaciones-xml">
+              Exportar mis publicaciones XML
+            </a>
+          </div>
         </div>
       </header>
       <!--Contenedor que en js se va llenando de forma dinamica conforme van existiendo más productos-->

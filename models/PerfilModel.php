@@ -138,6 +138,35 @@ final class PerfilModel
     }
 
     /**
+     * Obtiene la ruta actual de la fotografía de un usuario.
+     */
+    public function obtenerFotoRuta(int $usuarioId): ?string
+    {
+        $st = $this->db->prepare(
+            'SELECT foto_ruta FROM usuarios WHERE id = :id LIMIT 1'
+        );
+        $st->execute([':id' => $usuarioId]);
+
+        $ruta = $st->fetchColumn();
+
+        return is_string($ruta) && $ruta !== '' ? $ruta : null;
+    }
+
+    /**
+     * Actualiza la ruta de la fotografía de perfil de un usuario.
+     */
+    public function actualizarFotoRuta(int $usuarioId, string $ruta): void
+    {
+        $st = $this->db->prepare(
+            'UPDATE usuarios SET foto_ruta = :ruta WHERE id = :id'
+        );
+        $st->execute([
+            ':ruta' => $ruta,
+            ':id' => $usuarioId,
+        ]);
+    }
+
+    /**
      * Registra una calificación (1..5 estrellas) para un pedido completado.
      */
     public function crearResena(int $pedidoId, int $compradorId, int $estrellas, string $comentario): void

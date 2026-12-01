@@ -67,6 +67,54 @@ final class PerfilController
         ], 'Perfil actualizado correctamente.');
     }
 
+    /**
+     * Procesa la subida y actualización de la fotografía de perfil.
+     *
+     * @param array<string, mixed> $archivo
+     */
+    public function subirFoto(int $usuarioId, array $archivo): void
+    {
+        if (
+            !isset($archivo['error']) ||
+            $archivo['error'] !== UPLOAD_ERR_OK
+        ) {
+            Http::fail(400, 'Selecciona una fotografía válida.');
+        }
+
+        $fotoAnterior = $this->perfil->obtenerFotoRuta($usuarioId);
+        $fotoActualizada = false;
+
+        try {
+            $resultado = Upload::guardarImagen(
+                $archivo,
+                'perfiles',
+                1024 * 1024
+            );
+
+            $rutaNueva = $resultado['ruta'];
+
+            $this->perfil->actualizarFotoRuta($usuarioId, $rutaNueva);
+            $fotoActualizada = true;
+
+            Upload::eliminarSiEsLocal($fotoAnterior);
+
+            if (isset($_SESSION['usuario']) && is_array($_SESSION['usuario'])) {
+                $_SESSION['usuario']['foto_ruta'] = $rutaNueva;
+                $_SESSION['usuario']['fotoRuta'] = $rutaNueva;
+            }
+
+            Http::ok([
+                'foto_ruta' => $rutaNueva,
+            ], 'Fotografía de perfil actualizada correctamente.');
+        } catch (Throwable $e) {
+            if (isset($rutaNueva) && !$fotoActualizada) {
+                Upload::eliminarSiEsLocal($rutaNueva);
+            }
+
+            throw $e;
+        }
+    }
+
     /** @param array<string, mixed> $in */
     public function resenar(int $compradorId, array $in): void
     {

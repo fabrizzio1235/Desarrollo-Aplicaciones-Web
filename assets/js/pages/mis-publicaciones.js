@@ -6,12 +6,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (!lista || !tablaPedidos) return;
 
-  const btnImprimirVentas = document.getElementById('btn-imprimir-ventas');
-
-  if (btnImprimirVentas) {
-      btnImprimirVentas.addEventListener('click', () => window.print());
-  }
-
   const moneda = valor => `$${Number(valor || 0).toFixed(2)} MXN`;
 
   const parsearFecha = valor => {
