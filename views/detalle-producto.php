@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/componentes.css">
   <link rel="stylesheet" href="../assets/css/detalle-producto.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
   
   <script src="../assets/js/core/ApiClient.js" defer></script>
@@ -54,7 +56,6 @@
         <div class="thumbnail-list" id="lista-miniaturas" role="group" aria-label="Fotografías del producto"></div>
         <div class="gallery-actions no-print">
           <a id="btn-descargar-foto" class="btn btn-outline btn-sm" href="#" hidden>Descargar fotografía</a>
-          <button type="button" id="btn-imprimir-detalle" class="btn btn-outline btn-sm">Imprimir ficha</button>
         </div>
       </section>
 

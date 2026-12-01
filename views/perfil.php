@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/componentes.css">
   <link rel="stylesheet" href="../assets/css/perfil.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
   <script src="../assets/js/core/ApiClient.js" defer></script>
   <script src="../assets/js/core/AuthService.js" defer></script>
@@ -95,7 +97,15 @@
       <div class="dialog-heading"><div><p class="eyebrow">PERSONALIZACIÓN</p><h2 id="editar-perfil-titulo">Editar perfil</h2></div><button type="button" class="icon-close" id="cerrar-edicion" aria-label="Cerrar">×</button></div>
       <div class="form-group"><label for="editar-nombre">Nombre completo</label><input id="editar-nombre" name="nombre" type="text" maxlength="100" required></div>
       <div class="form-group"><label for="editar-descripcion">Acerca de mí</label><textarea id="editar-descripcion" name="descripcion" rows="3" maxlength="350" placeholder="Cuéntale a la comunidad un poco sobre ti..."></textarea></div>
-      <div class="form-group"><label for="editar-foto">Fotografía de perfil</label><input id="editar-foto" name="foto" type="file" accept="image/png,image/jpeg,image/webp"><small>Formatos JPG, PNG o WEBP. Máximo 1 MB.</small><img id="vista-previa-foto" class="photo-preview" alt="Vista previa" hidden></div>
+      <div class="form-group">
+        <label for="editar-foto">Fotografía de perfil</label>
+        <div id="zona-arrastre-foto" class="photo-dropzone">
+          <p>Arrastra tu fotografía aquí o selecciónala</p>
+          <input id="editar-foto" name="foto" type="file" accept="image/png,image/jpeg,image/webp">
+        </div>
+        <small>Formatos JPG, PNG o WEBP. Máximo 1 MB.</small>
+        <img id="vista-previa-foto" class="photo-preview" alt="Vista previa de la fotografía" hidden>
+      </div>
       <div class="form-group"><label for="editar-campus">Campus principal</label><select id="editar-campus" name="campus" required>
         <option value="exactas">Campus de Ciencias Exactas e Ingenierías</option><option value="salud">Campus de Ciencias de la Salud</option>
         <option value="sociales">Campus de Ciencias Sociales y Humanidades</option><option value="biologicas">Campus de Ciencias Biológicas y Agropecuarias</option><option value="arquitectura">Campus de Arquitectura, Hábitat y Arte</option>

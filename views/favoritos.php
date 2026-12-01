@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="../assets/css/componentes.css">
   <link rel="stylesheet" href="../assets/css/productos.css">
   <link rel="stylesheet" href="../assets/css/favoritos.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <link rel="icon" href="data:,">
 
   <script src="../assets/js/core/ApiClient.js" defer></script>
   <script src="../assets/js/core/AuthService.js" defer></script>

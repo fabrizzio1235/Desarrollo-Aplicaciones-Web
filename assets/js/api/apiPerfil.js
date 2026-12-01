@@ -21,6 +21,15 @@ class PerfilService {
     return this.api.put('perfil/actualizar.php', datos);
   }
 
+  async subirFoto(archivo) {
+    await this._asegurarCsrf();
+
+    const datos = new FormData();
+    datos.append('foto', archivo);
+
+    return this.api.post('perfil/subir-foto.php', datos);
+  }
+
   async enviarResena(pedidoId, calificacion, comentario) {
     await this._asegurarCsrf();
     return this.api.post('perfil/resenar.php', {
