@@ -604,3 +604,6 @@
     width: 100%;
   }
 }
+#dato-horarios {
+  white-space: pre-line;
+}

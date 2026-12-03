@@ -112,7 +112,7 @@
       </select></div>
       <div class="form-group"><label for="editar-facultad">Facultad o dependencia</label><input id="editar-facultad" name="facultad" maxlength="100" placeholder="Ej. Facultad de Matemáticas"></div>
       <div class="form-group"><label for="editar-puntos">Puntos frecuentes de entrega</label><input id="editar-puntos" name="puntosFrecuentes" maxlength="180" placeholder="Ej. Cafetería, biblioteca"></div>
-      <div class="form-group"><label for="editar-horarios">Horario habitual disponible</label><input id="editar-horarios" name="horariosHabituales" maxlength="150" placeholder="Ej. Lun a vie, 11:00 a 14:00"></div>
+      <div class="form-group"><label for="editar-horarios">Horario habitual disponible</label><textarea id="editar-horarios" name="horariosHabituales" rows="3" maxlength="150" placeholder="Ej. Lunes: 11:00 a 14:00&#10;Martes: 15:00 a 17:00"></textarea></div>
       <p id="perfil-feedback" class="feedback-msg" role="alert" aria-live="polite"></p>
       <div class="dialog-actions"><button type="button" id="cancelar-edicion" class="btn btn-secondary">Cancelar</button><button type="submit" class="btn btn-primary">Guardar cambios</button></div>
     </form>
