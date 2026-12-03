@@ -139,7 +139,7 @@
 
           <div class="form-group">
             <label for="prod-horarios">Horarios de disponibilidad entre clases</label>
-            <input type="text" id="prod-horarios" name="horarios" placeholder="Ej. Lunes a Viernes de 11:00 AM a 1:00 PM" required>
+            <input type="text" id="prod-horarios" name="horarios" placeholder="Separa varias franjas con comas. Ej. Lun 11:00-12:00, Mar 14:00-15:00" required>
           </div>
         </fieldset>
 
